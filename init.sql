@@ -28,11 +28,13 @@ CREATE TABLE ratings (
      rating_id UUID PRIMARY KEY,
      creator_id UUID NOT NULL,
      media_id UUID NOT NULL,
-     star_rating INTEGER NOT NULL,
+     star_rating INTEGER NOT NULL CHECK (star_rating BETWEEN 1 AND 5),
      timestamp TIMESTAMPTZ NOT NULL,
      likes INTEGER NOT NULL,
-     confirmed_flag INTEGER NOT NULL,
+     confirmed BOOLEAN NOT NULL DEFAULT FALSE,
      comment VARCHAR(256),
+
+     UNIQUE (creator_id, media_id),
 
      FOREIGN KEY (creator_id)
          REFERENCES users(user_id)

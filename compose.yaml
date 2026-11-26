@@ -8,8 +8,28 @@ services:
     networks:
       - postgres-network
     volumes:
-      - ${PWD}/db-data/:/var/lib/postgresql/data/
-      - ${PWD}/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./db-data/:/var/lib/postgresql/data/
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - 8000:8000
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: database
+      POSTGRES_PORT: 5432
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - postgres-network
 
   pgadmin:
     image: dpage/pgadmin4
@@ -22,9 +42,7 @@ services:
     networks:
       - postgres-network
     volumes:
-      # pgAdmin writes session data here. If startup fails with a permission
-      # error, set the host folder owner to 5050:5050 before starting.
-      - ${PWD}/pgadmin-data/:/var/lib/pgadmin/
+      - ./pgadmin-data/:/var/lib/pgadmin/
 
 networks:
   postgres-network:

@@ -40,3 +40,5 @@ build/
 
 db-data/
 pgadmin-data/
+
+.env

@@ -23,6 +23,7 @@ public class UserService{
     HttpResponse nameTaken = HttpResponse.message(409, "username already taken");
     HttpResponse wrongLogin = HttpResponse.message(401, "wrong username or password");
     HttpResponse userdel = new HttpResponse(204, "");
+    HttpResponse loggedOut = new HttpResponse(204, "");
 
     public HttpResponse add(UserAddRequest request) {
         if(userManager.get(request.getUsername()) != null){
@@ -89,6 +90,11 @@ public class UserService{
         json.put("token", session.getToken());
         json.put("userId", user.getUserId().toString());
         return new HttpResponse(201, json.toString());
+    }
+
+    public HttpResponse logout(Session session) {
+        sessionManager.invalidateSessions(session.getToken());
+        return loggedOut;
     }
 
     public HttpResponse getNameCompletions(String prefix) {

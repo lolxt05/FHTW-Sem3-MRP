@@ -6,4 +6,5 @@ import java.io.IOException;
 
 public interface SessionApiDef {
     void login(HttpExchange exchange) throws IOException;
+    void logout(HttpExchange exchange) throws IOException;
 }

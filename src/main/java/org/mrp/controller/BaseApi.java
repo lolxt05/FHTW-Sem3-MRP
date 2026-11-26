@@ -48,6 +48,8 @@ public abstract class BaseApi implements HttpHandler {
             send(exchange, HttpResponse.message(401, e.getMessage()));
         } catch (org.json.JSONException e) {
             send(exchange, HttpResponse.message(400, "Invalid JSON"));
+        } catch (IllegalArgumentException e) {
+            send(exchange, HttpResponse.message(400, e.getMessage()));
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Error handling request", e);
             send(exchange, error);
