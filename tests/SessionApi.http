@@ -1,0 +1,41 @@
+### register
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{"username": "{{username}}", "password": "{{password}}"}
+
+### login
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+
+{"username": "{{username}}", "password": "{{password}}"}
+
+### wrong password
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+
+{"username": "{{username}}", "password": "Wrong0rd!"}
+
+### missing password
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+
+{"username": "{{username}}"}
+
+### logout
+DELETE {{baseUrl}}/sessions
+Authorization: Bearer {{token}}
+
+### logout again (token is invalid now, 401)
+DELETE {{baseUrl}}/sessions
+Authorization: Bearer {{token}}
+
+### login again (put the new token into http-client.env.json for cleanup)
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+
+{"username": "{{username}}", "password": "{{password}}"}
+
+### cleanup
+DELETE {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{token}}

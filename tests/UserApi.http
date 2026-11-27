@@ -1,0 +1,49 @@
+### register
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{"username": "{{username}}", "password": "{{password}}"}
+
+### register duplicate
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{"username": "{{username}}", "password": "{{password}}"}
+
+### register weak password
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{"username": "weak_{{$random.alphanumeric(8)}}", "password": "password"}
+
+### login
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+
+{"username": "{{username}}", "password": "{{password}}"}
+
+### get user
+GET {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{token}}
+
+### get user without token
+GET {{baseUrl}}/users/{{userId}}
+
+### get unknown user
+GET {{baseUrl}}/users/{{$random.uuid}}
+Authorization: Bearer {{token}}
+
+### update user
+PUT {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"username": "{{newUsername}}", "password": "{{password}}"}
+
+### name completions
+GET {{baseUrl}}/users?prefix=testuser
+Authorization: Bearer {{token}}
+
+### delete user
+DELETE {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{token}}

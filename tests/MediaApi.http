@@ -1,0 +1,75 @@
+### register
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{"username": "{{username}}", "password": "{{password}}"}
+
+### login
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+
+{"username": "{{username}}", "password": "{{password}}"}
+
+### create media
+POST {{baseUrl}}/media
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Inception",
+  "description": "Ein Dieb, der in Träume eindringt.",
+  "mediaType": "MOVIE",
+  "releaseYear": 2010,
+  "genre": "THRILLER",
+  "minAge": 12
+}
+
+### create media without token
+POST {{baseUrl}}/media
+Content-Type: application/json
+
+{"title": "X", "mediaType": "MOVIE", "releaseYear": 2000, "genre": "ACTION", "minAge": 0}
+
+### create media invalid
+POST {{baseUrl}}/media
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"title": "X", "mediaType": "BOOK", "releaseYear": 2000, "genre": "ACTION", "minAge": 0}
+
+### get all media
+GET {{baseUrl}}/media
+Authorization: Bearer {{token}}
+
+### get media
+GET {{baseUrl}}/media/{{mediaId}}
+Authorization: Bearer {{token}}
+
+### get unknown media
+GET {{baseUrl}}/media/{{$random.uuid}}
+Authorization: Bearer {{token}}
+
+### update media
+PUT {{baseUrl}}/media/{{mediaId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Inception (Director's Cut)",
+  "mediaType": "MOVIE",
+  "releaseYear": 2010,
+  "genre": "ACTION",
+  "minAge": 16
+}
+
+### delete media
+DELETE {{baseUrl}}/media/{{mediaId}}
+Authorization: Bearer {{token}}
+
+### get deleted media
+GET {{baseUrl}}/media/{{mediaId}}
+Authorization: Bearer {{token}}
+
+### cleanup
+DELETE {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{token}}
