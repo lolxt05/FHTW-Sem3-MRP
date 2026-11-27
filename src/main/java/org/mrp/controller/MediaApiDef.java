@@ -10,4 +10,6 @@ public interface MediaApiDef {
     void getMedia(HttpExchange exchange, String id) throws IOException;
     void updateMedia(HttpExchange exchange, String id) throws IOException;
     void deleteMedia(HttpExchange exchange, String id) throws IOException;
+    void rateMedia(HttpExchange exchange, String id) throws IOException;
+    void getMediaRatings(HttpExchange exchange, String id) throws IOException;
 }

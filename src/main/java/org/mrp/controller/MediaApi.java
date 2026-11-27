@@ -3,12 +3,15 @@ package org.mrp.controller;
 import com.sun.net.httpserver.HttpExchange;
 import org.mrp.model.Session;
 import org.mrp.model.requests.MediaRequest;
+import org.mrp.model.requests.RatingRequest;
 import org.mrp.services.MediaService;
+import org.mrp.services.RatingService;
 
 import java.io.IOException;
 
 public class MediaApi extends BaseApi implements MediaApiDef {
     MediaService mediaService = new MediaService();
+    RatingService ratingService = new RatingService();
 
     public MediaApi() {
         super("media");
@@ -28,6 +31,16 @@ public class MediaApi extends BaseApi implements MediaApiDef {
                 case "GET" -> getMedia(exchange, parts[2]);
                 case "PUT" -> updateMedia(exchange, parts[2]);
                 case "DELETE" -> deleteMedia(exchange, parts[2]);
+                default -> send(exchange, notAllowed);
+            }
+        } else if (parts.length == 4 && parts[3].equals("rate")) {
+            switch (method) {
+                case "POST" -> rateMedia(exchange, parts[2]);
+                default -> send(exchange, notAllowed);
+            }
+        } else if (parts.length == 4 && parts[3].equals("ratings")) {
+            switch (method) {
+                case "GET" -> getMediaRatings(exchange, parts[2]);
                 default -> send(exchange, notAllowed);
             }
         } else {
@@ -65,5 +78,18 @@ public class MediaApi extends BaseApi implements MediaApiDef {
     public void deleteMedia(HttpExchange exchange, String id) throws IOException {
         Session session = authenticate(exchange);
         send(exchange, mediaService.remove(parseId(id), session));
+    }
+
+    @Override
+    public void rateMedia(HttpExchange exchange, String id) throws IOException {
+        Session session = authenticate(exchange);
+        RatingRequest request = new RatingRequest(readJson(exchange));
+        send(exchange, ratingService.add(parseId(id), session, request));
+    }
+
+    @Override
+    public void getMediaRatings(HttpExchange exchange, String id) throws IOException {
+        Session session = authenticate(exchange);
+        send(exchange, ratingService.getByMedia(parseId(id), session));
     }
 }
