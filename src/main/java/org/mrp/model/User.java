@@ -14,7 +14,7 @@ public class User {
     private String userName;
     @NonNull
     private String userPw;
-    private int avgStars;
+    private float avgStars;
     private List<UUID> ratingsIds;
     private List<UUID> ratingLikeIds;
     private List<UUID> favMedia;
@@ -28,7 +28,7 @@ public class User {
         this.ratingsIds = new ArrayList<>();
         this.ratingLikeIds = new ArrayList<>();
     }
-    public User(UUID userId, @org.jspecify.annotations.NonNull String userName, @org.jspecify.annotations.NonNull String userPw, int avgStars) {
+    public User(UUID userId, @org.jspecify.annotations.NonNull String userName, @org.jspecify.annotations.NonNull String userPw, float avgStars) {
         this.userId = userId;
         this.userName = userName;
         this.userPw = userPw;

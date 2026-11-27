@@ -4,6 +4,7 @@ import org.mrp.config.DatabaseManager;
 import org.mrp.model.User;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -51,7 +52,7 @@ public class UserRepositoryDB implements UserRepository {
             ps.setObject(1, key);
             ps.setString(2, value.getUserName());
             ps.setString(3, value.getUserPw());
-            ps.setBigDecimal(4, BigDecimal.valueOf(value.getAvgStars()));
+            ps.setBigDecimal(4, toStars(value.getAvgStars()));
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             LOGGER.log(Level.SEVERE, "Error inserting user", e);
@@ -91,7 +92,7 @@ public class UserRepositoryDB implements UserRepository {
         try (PreparedStatement ps = conn.prepareStatement(UPDATE_SQL)) {
             ps.setString(1, value.getUserName());
             ps.setString(2, value.getUserPw());
-            ps.setBigDecimal(3, BigDecimal.valueOf(value.getAvgStars()));
+            ps.setBigDecimal(3, toStars(value.getAvgStars()));
             ps.setObject(4, key);
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
@@ -159,8 +160,12 @@ public class UserRepositoryDB implements UserRepository {
                 rs.getObject("user_id", UUID.class),
                 rs.getString("user_name"),
                 rs.getString("user_pw"),
-                rs.getBigDecimal("avg_stars").intValue()
+                rs.getBigDecimal("avg_stars").floatValue()
         );
+    }
+
+    private static BigDecimal toStars(float stars) {
+        return BigDecimal.valueOf(stars).setScale(2, RoundingMode.HALF_UP);
     }
 
     private static String escapeLike(String input) {

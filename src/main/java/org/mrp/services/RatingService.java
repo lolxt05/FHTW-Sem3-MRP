@@ -6,9 +6,11 @@ import org.mrp.model.HttpResponse;
 import org.mrp.model.Media;
 import org.mrp.model.Rating;
 import org.mrp.model.Session;
+import org.mrp.model.User;
 import org.mrp.model.requests.RatingRequest;
 import org.mrp.repository.media.MediaManager;
 import org.mrp.repository.rating.RatingManager;
+import org.mrp.repository.user.UserManager;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -17,6 +19,7 @@ import java.util.UUID;
 public class RatingService {
     RatingManager ratingManager = RatingManager.getInstance();
     MediaManager mediaManager = MediaManager.getInstance();
+    UserManager userManager = UserManager.getInstance();
     HttpResponse invalid = HttpResponse.message(500, "Hell nah");
     HttpResponse notFound = HttpResponse.message(404, "rating not found");
     HttpResponse mediaNotFound = HttpResponse.message(404, "media not found");
@@ -35,6 +38,7 @@ public class RatingService {
         }
         Rating rating = new Rating(session.getUserId(), mediaId, request.getStars(), request.getComment());
         if(ratingManager.add(rating)){
+            updateScores(rating);
             return new HttpResponse(201, toJson(rating, session.getUserId()).toString());
         }else {
             return invalid;
@@ -73,6 +77,7 @@ public class RatingService {
         Rating updated = new Rating(id, rating.getCreatorId(), rating.getMediaId(), request.getStars(),
                 Instant.now(), rating.getLikes(), rating.isConfirmed() && !commentChanged, request.getComment());
         if(ratingManager.update(id, updated)){
+            updateScores(updated);
             return new HttpResponse(200, toJson(updated, session.getUserId()).toString());
         }else {
             return invalid;
@@ -88,6 +93,7 @@ public class RatingService {
             return forbidden;
         }
         if(ratingManager.remove(id)){
+            updateScores(rating);
             return ratingdel;
         }else {
             return invalid;
@@ -127,6 +133,29 @@ public class RatingService {
         }else {
             return invalid;
         }
+    }
+
+    public void updateMediaScore(UUID mediaId) {
+        Media media = mediaManager.get(mediaId);
+        if(media == null){
+            return;
+        }
+        media.setAvgScore(RatingCalculator.average(ratingManager.getByMedia(mediaId)));
+        mediaManager.update(mediaId, media);
+    }
+
+    public void updateUserStars(UUID userId) {
+        User user = userManager.get(userId);
+        if(user == null){
+            return;
+        }
+        user.setAvgStars(RatingCalculator.average(ratingManager.getByCreator(userId)));
+        userManager.update(userId, user);
+    }
+
+    private void updateScores(Rating rating) {
+        updateMediaScore(rating.getMediaId());
+        updateUserStars(rating.getCreatorId());
     }
 
     static JSONObject toJson(Rating rating, UUID viewerId) {
