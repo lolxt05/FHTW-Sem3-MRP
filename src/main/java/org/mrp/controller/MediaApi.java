@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpExchange;
 import org.mrp.model.Session;
 import org.mrp.model.requests.MediaRequest;
 import org.mrp.model.requests.RatingRequest;
+import org.mrp.services.FavoriteService;
 import org.mrp.services.MediaService;
 import org.mrp.services.RatingService;
 
@@ -12,6 +13,7 @@ import java.io.IOException;
 public class MediaApi extends BaseApi implements MediaApiDef {
     MediaService mediaService = new MediaService();
     RatingService ratingService = new RatingService();
+    FavoriteService favoriteService = new FavoriteService();
 
     public MediaApi() {
         super("media");
@@ -41,6 +43,12 @@ public class MediaApi extends BaseApi implements MediaApiDef {
         } else if (parts.length == 4 && parts[3].equals("ratings")) {
             switch (method) {
                 case "GET" -> getMediaRatings(exchange, parts[2]);
+                default -> send(exchange, notAllowed);
+            }
+        } else if (parts.length == 4 && parts[3].equals("favorite")) {
+            switch (method) {
+                case "POST" -> markFavorite(exchange, parts[2]);
+                case "DELETE" -> unmarkFavorite(exchange, parts[2]);
                 default -> send(exchange, notAllowed);
             }
         } else {
@@ -91,5 +99,17 @@ public class MediaApi extends BaseApi implements MediaApiDef {
     public void getMediaRatings(HttpExchange exchange, String id) throws IOException {
         Session session = authenticate(exchange);
         send(exchange, ratingService.getByMedia(parseId(id), session));
+    }
+
+    @Override
+    public void markFavorite(HttpExchange exchange, String id) throws IOException {
+        Session session = authenticate(exchange);
+        send(exchange, favoriteService.mark(parseId(id), session));
+    }
+
+    @Override
+    public void unmarkFavorite(HttpExchange exchange, String id) throws IOException {
+        Session session = authenticate(exchange);
+        send(exchange, favoriteService.unmark(parseId(id), session));
     }
 }
