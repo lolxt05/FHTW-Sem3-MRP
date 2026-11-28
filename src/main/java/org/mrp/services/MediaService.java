@@ -76,7 +76,7 @@ public class MediaService {
         }
     }
 
-    private JSONObject toJson(Media media) {
+    static JSONObject toJson(Media media) {
         JSONObject json = new JSONObject();
         json.put("id", media.getMediaId().toString());
         json.put("title", media.getMediaTitle());

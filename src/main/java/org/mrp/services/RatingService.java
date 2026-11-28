@@ -22,6 +22,7 @@ public class RatingService {
     UserManager userManager = UserManager.getInstance();
     HttpResponse invalid = HttpResponse.message(500, "Hell nah");
     HttpResponse notFound = HttpResponse.message(404, "rating not found");
+    HttpResponse userNotFound = HttpResponse.message(404, "user not found");
     HttpResponse mediaNotFound = HttpResponse.message(404, "media not found");
     HttpResponse forbidden = HttpResponse.message(403, "not your rating");
     HttpResponse ownLike = HttpResponse.message(403, "you can not like your own rating");
@@ -60,6 +61,17 @@ public class RatingService {
         }
         JSONArray array = new JSONArray();
         for (Rating rating : ratingManager.getByMedia(mediaId)) {
+            array.put(toJson(rating, session.getUserId()));
+        }
+        return new HttpResponse(200, array.toString());
+    }
+
+    public HttpResponse getByCreator(UUID userId, Session session) {
+        if(userManager.get(userId) == null){
+            return userNotFound;
+        }
+        JSONArray array = new JSONArray();
+        for (Rating rating : ratingManager.getByCreator(userId)) {
             array.put(toJson(rating, session.getUserId()));
         }
         return new HttpResponse(200, array.toString());

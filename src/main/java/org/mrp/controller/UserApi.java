@@ -3,12 +3,16 @@ package org.mrp.controller;
 import com.sun.net.httpserver.HttpExchange;
 import org.mrp.model.Session;
 import org.mrp.model.requests.UserAddRequest;
+import org.mrp.services.FavoriteService;
+import org.mrp.services.RatingService;
 import org.mrp.services.UserService;
 
 import java.io.IOException;
 
 public class UserApi extends BaseApi implements UserApiDef {
     UserService userService = new UserService();
+    RatingService ratingService = new RatingService();
+    FavoriteService favoriteService = new FavoriteService();
 
     public UserApi() {
         super("users");
@@ -28,6 +32,21 @@ public class UserApi extends BaseApi implements UserApiDef {
                 case "GET" -> getUser(exchange, parts[2]);
                 case "PUT" -> updateUser(exchange, parts[2]);
                 case "DELETE" -> deleteUser(exchange, parts[2]);
+                default -> send(exchange, notAllowed);
+            }
+        } else if (parts.length == 4 && parts[3].equals("profile")) {
+            switch (method) {
+                case "GET" -> getProfile(exchange, parts[2]);
+                default -> send(exchange, notAllowed);
+            }
+        } else if (parts.length == 4 && parts[3].equals("ratings")) {
+            switch (method) {
+                case "GET" -> getUserRatings(exchange, parts[2]);
+                default -> send(exchange, notAllowed);
+            }
+        } else if (parts.length == 4 && parts[3].equals("favorites")) {
+            switch (method) {
+                case "GET" -> getUserFavorites(exchange, parts[2]);
                 default -> send(exchange, notAllowed);
             }
         } else {
@@ -64,5 +83,23 @@ public class UserApi extends BaseApi implements UserApiDef {
     public void getNameCompletions(HttpExchange exchange) throws IOException {
         authenticate(exchange);
         send(exchange, userService.getNameCompletions(getQueryParam(exchange, "prefix")));
+    }
+
+    @Override
+    public void getProfile(HttpExchange exchange, String id) throws IOException {
+        authenticate(exchange);
+        send(exchange, userService.getProfile(parseId(id)));
+    }
+
+    @Override
+    public void getUserRatings(HttpExchange exchange, String id) throws IOException {
+        Session session = authenticate(exchange);
+        send(exchange, ratingService.getByCreator(parseId(id), session));
+    }
+
+    @Override
+    public void getUserFavorites(HttpExchange exchange, String id) throws IOException {
+        authenticate(exchange);
+        send(exchange, favoriteService.getByUser(parseId(id)));
     }
 }

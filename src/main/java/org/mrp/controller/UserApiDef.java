@@ -10,4 +10,7 @@ public interface UserApiDef {
     void updateUser(HttpExchange exchange, String id) throws IOException;
     void getUser(HttpExchange exchange, String id) throws IOException;
     void getNameCompletions(HttpExchange exchange) throws IOException;
+    void getProfile(HttpExchange exchange, String id) throws IOException;
+    void getUserRatings(HttpExchange exchange, String id) throws IOException;
+    void getUserFavorites(HttpExchange exchange, String id) throws IOException;
 }

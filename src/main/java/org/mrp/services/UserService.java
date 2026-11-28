@@ -3,11 +3,16 @@ package org.mrp.services;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.mrp.model.HttpResponse;
+import org.mrp.model.Media;
+import org.mrp.model.Rating;
 import org.mrp.model.Session;
 import org.mrp.model.User;
+import org.mrp.model.enums.Genres;
 import org.mrp.model.requests.LoginRequest;
 import org.mrp.model.requests.UserAddRequest;
+import org.mrp.repository.favorite.FavoriteManager;
 import org.mrp.repository.media.MediaManager;
+import org.mrp.repository.rating.RatingManager;
 import org.mrp.repository.sessions.SessionManager;
 import org.mrp.repository.user.UserManager;
 
@@ -17,6 +22,8 @@ public class UserService{
     UserManager userManager =  UserManager.getInstance();
     MediaManager mediaManager = MediaManager.getInstance();
     SessionManager sessionManager = SessionManager.getInstance();
+    RatingManager ratingManager = RatingManager.getInstance();
+    FavoriteManager favoriteManager = FavoriteManager.getInstance();
     HttpResponse invalid = HttpResponse.message(500, "Hell nah");
     HttpResponse notFound = HttpResponse.message(404, "user not found");
     HttpResponse forbidden = HttpResponse.message(403, "not your user");
@@ -95,6 +102,35 @@ public class UserService{
     public HttpResponse logout(Session session) {
         sessionManager.invalidateSessions(session.getToken());
         return loggedOut;
+    }
+
+    public HttpResponse getProfile(UUID id) {
+        User user = userManager.get(id);
+        if(user == null){
+            return notFound;
+        }
+        List<Rating> ratings = ratingManager.getByCreator(id);
+        int likesReceived = 0;
+        Map<Genres, Integer> genreCount = new EnumMap<>(Genres.class);
+        for (Rating rating : ratings) {
+            likesReceived += rating.getLikes();
+            Media media = mediaManager.get(rating.getMediaId());
+            if(media != null){
+                genreCount.merge(media.getGenre(), 1, Integer::sum);
+            }
+        }
+        Genres favoriteGenre = null;
+        for (Map.Entry<Genres, Integer> entry : genreCount.entrySet()) {
+            if(favoriteGenre == null || entry.getValue() > genreCount.get(favoriteGenre)){
+                favoriteGenre = entry.getKey();
+            }
+        }
+        JSONObject json = toJson(user);
+        json.put("ratingCount", ratings.size());
+        json.put("favoriteCount", favoriteManager.getByUser(id).size());
+        json.put("likesReceived", likesReceived);
+        json.put("favoriteGenre", favoriteGenre == null ? JSONObject.NULL : favoriteGenre.name());
+        return new HttpResponse(200, json.toString());
     }
 
     public HttpResponse getNameCompletions(String prefix) {
