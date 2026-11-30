@@ -5,6 +5,7 @@ import org.mrp.model.Session;
 import org.mrp.model.requests.UserAddRequest;
 import org.mrp.services.FavoriteService;
 import org.mrp.services.RatingService;
+import org.mrp.services.RecommendationService;
 import org.mrp.services.UserService;
 
 import java.io.IOException;
@@ -13,6 +14,7 @@ public class UserApi extends BaseApi implements UserApiDef {
     UserService userService = new UserService();
     RatingService ratingService = new RatingService();
     FavoriteService favoriteService = new FavoriteService();
+    RecommendationService recommendationService = new RecommendationService();
 
     public UserApi() {
         super("users");
@@ -47,6 +49,11 @@ public class UserApi extends BaseApi implements UserApiDef {
         } else if (parts.length == 4 && parts[3].equals("favorites")) {
             switch (method) {
                 case "GET" -> getUserFavorites(exchange, parts[2]);
+                default -> send(exchange, notAllowed);
+            }
+        } else if (parts.length == 4 && parts[3].equals("recommendations")) {
+            switch (method) {
+                case "GET" -> getRecommendations(exchange, parts[2]);
                 default -> send(exchange, notAllowed);
             }
         } else {
@@ -101,5 +108,12 @@ public class UserApi extends BaseApi implements UserApiDef {
     public void getUserFavorites(HttpExchange exchange, String id) throws IOException {
         authenticate(exchange);
         send(exchange, favoriteService.getByUser(parseId(id)));
+    }
+
+    @Override
+    public void getRecommendations(HttpExchange exchange, String id) throws IOException {
+        Session session = authenticate(exchange);
+        String type = getQueryParams(exchange).get("type");
+        send(exchange, recommendationService.get(parseId(id), session, type));
     }
 }

@@ -13,4 +13,5 @@ public interface UserApiDef {
     void getProfile(HttpExchange exchange, String id) throws IOException;
     void getUserRatings(HttpExchange exchange, String id) throws IOException;
     void getUserFavorites(HttpExchange exchange, String id) throws IOException;
+    void getRecommendations(HttpExchange exchange, String id) throws IOException;
 }
