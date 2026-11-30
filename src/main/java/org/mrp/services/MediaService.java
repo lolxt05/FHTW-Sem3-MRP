@@ -5,6 +5,7 @@ import org.json.JSONObject;
 import org.mrp.model.HttpResponse;
 import org.mrp.model.Media;
 import org.mrp.model.Session;
+import org.mrp.model.requests.MediaFilter;
 import org.mrp.model.requests.MediaRequest;
 import org.mrp.repository.media.MediaManager;
 
@@ -35,9 +36,9 @@ public class MediaService {
         return new HttpResponse(200, toJson(media).toString());
     }
 
-    public HttpResponse getAll() {
+    public HttpResponse getAll(MediaFilter filter) {
         JSONArray array = new JSONArray();
-        for (Media media : mediaManager.getAll()) {
+        for (Media media : mediaManager.search(filter)) {
             array.put(toJson(media));
         }
         return new HttpResponse(200, array.toString());

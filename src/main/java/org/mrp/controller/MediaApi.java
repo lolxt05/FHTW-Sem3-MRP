@@ -2,6 +2,7 @@ package org.mrp.controller;
 
 import com.sun.net.httpserver.HttpExchange;
 import org.mrp.model.Session;
+import org.mrp.model.requests.MediaFilter;
 import org.mrp.model.requests.MediaRequest;
 import org.mrp.model.requests.RatingRequest;
 import org.mrp.services.FavoriteService;
@@ -66,7 +67,8 @@ public class MediaApi extends BaseApi implements MediaApiDef {
     @Override
     public void getAllMedia(HttpExchange exchange) throws IOException {
         authenticate(exchange);
-        send(exchange, mediaService.getAll());
+        MediaFilter filter = new MediaFilter(getQueryParams(exchange));
+        send(exchange, mediaService.getAll(filter));
     }
 
     @Override

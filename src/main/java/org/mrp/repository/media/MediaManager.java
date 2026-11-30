@@ -1,6 +1,7 @@
 package org.mrp.repository.media;
 
 import org.mrp.model.Media;
+import org.mrp.model.requests.MediaFilter;
 
 import java.util.List;
 import java.util.UUID;
@@ -56,6 +57,10 @@ public class MediaManager implements MediaRepository {
     @Override
     public List<Media> getAll() {
         return DB.getAll();
+    }
+
+    public List<Media> search(MediaFilter filter) {
+        return DB.search(filter);
     }
 
     @Override

@@ -4,6 +4,7 @@ import org.mrp.config.DatabaseManager;
 import org.mrp.model.enums.Genres;
 import org.mrp.model.Media;
 import org.mrp.model.enums.MediaType;
+import org.mrp.model.requests.MediaFilter;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -13,6 +14,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.logging.Level;
@@ -42,6 +44,14 @@ public class MediaRepositoryDB implements MediaRepository {
 
     private static final String SELECT_ALL_SQL =
             "SELECT * FROM media ORDER BY media_title";
+
+    private static final String SEARCH_SQL =
+            "SELECT * FROM media WHERE TRUE";
+
+    private static final Map<String, String> SORT_COLUMNS = Map.of(
+            "title", "media_title",
+            "year", "release_year DESC, media_title",
+            "score", "avg_score DESC, media_title");
 
     private static final String UPDATE_SQL = """
             UPDATE media
@@ -113,6 +123,51 @@ public class MediaRepositoryDB implements MediaRepository {
             }
         } catch (SQLException e) {
             LOGGER.log(Level.SEVERE, "Error loading all media", e);
+        }
+        return result;
+    }
+
+    public List<Media> search(MediaFilter filter) {
+        StringBuilder sql = new StringBuilder(SEARCH_SQL);
+        List<Object> params = new ArrayList<>();
+        if (filter.getTitle() != null) {
+            sql.append(" AND media_title ILIKE ?");
+            params.add("%" + escapeLike(filter.getTitle()) + "%");
+        }
+        if (filter.getGenre() != null) {
+            sql.append(" AND genre = ?");
+            params.add((short) filter.getGenre().ordinal());
+        }
+        if (filter.getMediaType() != null) {
+            sql.append(" AND media_type = ?");
+            params.add((short) filter.getMediaType().ordinal());
+        }
+        if (filter.getReleaseYear() != null) {
+            sql.append(" AND release_year = ?");
+            params.add(filter.getReleaseYear());
+        }
+        if (filter.getAgeRestriction() != null) {
+            sql.append(" AND min_age <= ?");
+            params.add(filter.getAgeRestriction());
+        }
+        if (filter.getRating() != null) {
+            sql.append(" AND avg_score >= ?");
+            params.add(toScore(filter.getRating()));
+        }
+        sql.append(" ORDER BY ").append(SORT_COLUMNS.getOrDefault(filter.getSortBy(), SORT_COLUMNS.get("title")));
+
+        List<Media> result = new ArrayList<>();
+        try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    result.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error searching media", e);
         }
         return result;
     }
