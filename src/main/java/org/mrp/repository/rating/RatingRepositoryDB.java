@@ -1,6 +1,7 @@
 package org.mrp.repository.rating;
 
 import org.mrp.config.DatabaseManager;
+import org.mrp.model.LeaderboardEntry;
 import org.mrp.model.Rating;
 
 import java.sql.Connection;
@@ -67,6 +68,15 @@ public class RatingRepositoryDB implements RatingRepository {
 
     private static final String COUNT_LIKES_SQL =
             "SELECT COUNT(*) FROM rating_likes WHERE rating_id = ?";
+
+    private static final String LEADERBOARD_SQL = """
+            SELECT u.user_id, u.user_name, COUNT(r.rating_id) AS rating_count
+              FROM users u
+              JOIN ratings r ON r.creator_id = u.user_id
+             GROUP BY u.user_id, u.user_name
+             ORDER BY rating_count DESC, u.user_name
+             LIMIT ?
+            """;
 
     @Override
     public boolean add(UUID key, Rating value) {
@@ -192,6 +202,24 @@ public class RatingRepositoryDB implements RatingRepository {
             LOGGER.log(Level.SEVERE, "Error counting likes", e);
             return 0;
         }
+    }
+
+    public List<LeaderboardEntry> getLeaderboard(int limit) {
+        List<LeaderboardEntry> result = new ArrayList<>();
+        try (PreparedStatement ps = conn.prepareStatement(LEADERBOARD_SQL)) {
+            ps.setInt(1, limit);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    result.add(new LeaderboardEntry(
+                            rs.getObject("user_id", UUID.class),
+                            rs.getString("user_name"),
+                            rs.getInt("rating_count")));
+                }
+            }
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error loading leaderboard", e);
+        }
+        return result;
     }
 
     private List<Rating> getList(String sql, UUID id) {

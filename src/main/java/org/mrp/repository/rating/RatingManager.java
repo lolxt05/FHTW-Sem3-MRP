@@ -1,5 +1,6 @@
 package org.mrp.repository.rating;
 
+import org.mrp.model.LeaderboardEntry;
 import org.mrp.model.Rating;
 
 import java.util.List;
@@ -83,5 +84,9 @@ public class RatingManager implements RatingRepository {
 
     public int countLikes(UUID ratingId) {
         return DB.countLikes(ratingId);
+    }
+
+    public List<LeaderboardEntry> getLeaderboard(int limit) {
+        return DB.getLeaderboard(limit);
     }
 }

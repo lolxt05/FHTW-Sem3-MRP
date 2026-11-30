@@ -2,6 +2,7 @@ package org.mrp.config;
 
 
 import com.sun.net.httpserver.HttpServer;
+import org.mrp.controller.LeaderboardApi;
 import org.mrp.controller.MediaApi;
 import org.mrp.controller.RatingApi;
 import org.mrp.controller.SessionApi;
@@ -18,6 +19,7 @@ public class Server  {
             server.createContext("/sessions", new SessionApi());
             server.createContext("/media", new MediaApi());
             server.createContext("/ratings", new RatingApi());
+            server.createContext("/leaderboard", new LeaderboardApi());
 
             server.setExecutor(null);
             server.start();
