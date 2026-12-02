@@ -24,6 +24,8 @@ public class UserService{
     SessionManager sessionManager = SessionManager.getInstance();
     RatingManager ratingManager = RatingManager.getInstance();
     FavoriteManager favoriteManager = FavoriteManager.getInstance();
+    RatingService ratingService = new RatingService();
+    FavoriteService favoriteService = new FavoriteService();
     HttpResponse invalid = HttpResponse.message(500, "Hell nah");
     HttpResponse notFound = HttpResponse.message(404, "user not found");
     HttpResponse forbidden = HttpResponse.message(403, "not your user");
@@ -79,11 +81,32 @@ public class UserService{
         if(!id.equals(session.getUserId())){
             return forbidden;
         }
+        Set<UUID> affectedMedia = new HashSet<>(favoriteManager.getByUser(id));
+        for (Rating rating : ratingManager.getByCreator(id)) {
+            affectedMedia.add(rating.getMediaId());
+        }
+        Set<UUID> affectedUsers = new HashSet<>();
+        for (Media media : mediaManager.getAll()) {
+            if(media.getCreatorId().equals(id)){
+                for (Rating rating : ratingManager.getByMedia(media.getMediaId())) {
+                    affectedUsers.add(rating.getCreatorId());
+                }
+            }
+        }
         if(!userManager.remove(id)){
             return invalid;
         }
         mediaManager.removeCachedByCreator(id);
+        ratingManager.clearCache();
         sessionManager.invalidateUserSessions(id);
+        for (UUID mediaId : affectedMedia) {
+            ratingService.updateMediaScore(mediaId);
+            favoriteService.updateFavoriteCount(mediaId);
+        }
+        affectedUsers.remove(id);
+        for (UUID userId : affectedUsers) {
+            ratingService.updateUserStars(userId);
+        }
         return userdel;
     }
 

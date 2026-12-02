@@ -4,15 +4,21 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.mrp.model.HttpResponse;
 import org.mrp.model.Media;
+import org.mrp.model.Rating;
 import org.mrp.model.Session;
 import org.mrp.model.requests.MediaFilter;
 import org.mrp.model.requests.MediaRequest;
 import org.mrp.repository.media.MediaManager;
+import org.mrp.repository.rating.RatingManager;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 public class MediaService {
     MediaManager mediaManager = MediaManager.getInstance();
+    RatingManager ratingManager = RatingManager.getInstance();
+    RatingService ratingService = new RatingService();
     HttpResponse invalid = HttpResponse.message(500, "Hell nah");
     HttpResponse notFound = HttpResponse.message(404, "media not found");
     HttpResponse forbidden = HttpResponse.message(403, "not your media");
@@ -70,7 +76,15 @@ public class MediaService {
         if(!media.getCreatorId().equals(session.getUserId())){
             return forbidden;
         }
+        Set<UUID> raters = new HashSet<>();
+        for (Rating rating : ratingManager.getByMedia(id)) {
+            raters.add(rating.getCreatorId());
+        }
         if(mediaManager.remove(id)){
+            ratingManager.removeCachedByMedia(id);
+            for (UUID userId : raters) {
+                ratingService.updateUserStars(userId);
+            }
             return mediadel;
         }else {
             return invalid;

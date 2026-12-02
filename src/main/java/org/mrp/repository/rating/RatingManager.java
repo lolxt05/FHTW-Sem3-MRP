@@ -86,6 +86,14 @@ public class RatingManager implements RatingRepository {
         return DB.countLikes(ratingId);
     }
 
+    public void removeCachedByMedia(UUID mediaId) {
+        cache.removeByMedia(mediaId);
+    }
+
+    public void clearCache() {
+        cache.clear();
+    }
+
     public List<LeaderboardEntry> getLeaderboard(int limit) {
         return DB.getLeaderboard(limit);
     }

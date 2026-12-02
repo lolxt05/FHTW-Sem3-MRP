@@ -33,17 +33,22 @@ public class RatingRepositoryDB implements RatingRepository {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
+    private static final String SELECT_SQL = """
+            SELECT r.*, (SELECT COUNT(*) FROM rating_likes l WHERE l.rating_id = r.rating_id) AS like_count
+              FROM ratings r
+            """;
+
     private static final String SELECT_BY_ID_SQL =
-            "SELECT * FROM ratings WHERE rating_id = ?";
+            SELECT_SQL + " WHERE r.rating_id = ?";
 
     private static final String SELECT_BY_CREATOR_AND_MEDIA_SQL =
-            "SELECT * FROM ratings WHERE creator_id = ? AND media_id = ?";
+            SELECT_SQL + " WHERE r.creator_id = ? AND r.media_id = ?";
 
     private static final String SELECT_BY_MEDIA_SQL =
-            "SELECT * FROM ratings WHERE media_id = ? ORDER BY timestamp DESC";
+            SELECT_SQL + " WHERE r.media_id = ? ORDER BY r.timestamp DESC";
 
     private static final String SELECT_BY_CREATOR_SQL =
-            "SELECT * FROM ratings WHERE creator_id = ? ORDER BY timestamp DESC";
+            SELECT_SQL + " WHERE r.creator_id = ? ORDER BY r.timestamp DESC";
 
     private static final String UPDATE_SQL = """
             UPDATE ratings
@@ -272,7 +277,7 @@ public class RatingRepositoryDB implements RatingRepository {
                 rs.getObject("media_id", UUID.class),
                 rs.getInt("star_rating"),
                 rs.getTimestamp("timestamp").toInstant(),
-                rs.getInt("likes"),
+                rs.getInt("like_count"),
                 rs.getBoolean("confirmed"),
                 rs.getString("comment")
         );

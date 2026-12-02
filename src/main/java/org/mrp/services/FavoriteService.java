@@ -33,7 +33,7 @@ public class FavoriteService {
         if(!favoriteManager.add(session.getUserId(), mediaId)){
             return invalid;
         }
-        updateFavoriteCount(media);
+        updateFavoriteCount(mediaId);
         return new HttpResponse(201, toJson(media).toString());
     }
 
@@ -48,7 +48,7 @@ public class FavoriteService {
         if(!favoriteManager.remove(session.getUserId(), mediaId)){
             return invalid;
         }
-        updateFavoriteCount(media);
+        updateFavoriteCount(mediaId);
         return favdel;
     }
 
@@ -66,9 +66,13 @@ public class FavoriteService {
         return new HttpResponse(200, array.toString());
     }
 
-    private void updateFavoriteCount(Media media) {
-        media.setFavoriteCount(favoriteManager.countByMedia(media.getMediaId()));
-        mediaManager.update(media.getMediaId(), media);
+    public void updateFavoriteCount(UUID mediaId) {
+        Media media = mediaManager.get(mediaId);
+        if(media == null){
+            return;
+        }
+        media.setFavoriteCount(favoriteManager.countByMedia(mediaId));
+        mediaManager.update(mediaId, media);
     }
 
     private JSONObject toJson(Media media) {

@@ -70,6 +70,19 @@ public class RatingRepositoryCache implements RatingRepository {
         return true;
     }
 
+    public void removeByMedia(UUID mediaId) {
+        for (Rating rating : List.copyOf(uuidCache.asMap().values())) {
+            if (rating.getMediaId().equals(mediaId)) {
+                remove(rating.getRatingId());
+            }
+        }
+    }
+
+    public void clear() {
+        uuidPairCache.clear();
+        uuidCache.invalidateAll();
+    }
+
     private static String pairKey(UUID creatorId, UUID mediaId) {
         return creatorId + ":" + mediaId;
     }
