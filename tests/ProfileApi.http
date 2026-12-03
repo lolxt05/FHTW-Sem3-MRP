@@ -1,0 +1,15 @@
+### profile and statistics
+GET {{baseUrl}}/users/{{userId}}/profile
+Authorization: Bearer {{token}}
+
+### rating history
+GET {{baseUrl}}/users/{{userId}}/ratings
+Authorization: Bearer {{token}}
+
+### favorites list
+GET {{baseUrl}}/users/{{userId}}/favorites
+Authorization: Bearer {{token}}
+
+### profile of unknown user (404)
+GET {{baseUrl}}/users/{{$random.uuid}}/profile
+Authorization: Bearer {{token}}

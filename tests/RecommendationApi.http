@@ -1,0 +1,15 @@
+### genre recommendations
+GET {{baseUrl}}/users/{{userId}}/recommendations?type=genre
+Authorization: Bearer {{token}}
+
+### content recommendations
+GET {{baseUrl}}/users/{{userId}}/recommendations?type=content
+Authorization: Bearer {{token}}
+
+### invalid type (400)
+GET {{baseUrl}}/users/{{userId}}/recommendations?type=magic
+Authorization: Bearer {{token}}
+
+### recommendations of another user (403)
+GET {{baseUrl}}/users/{{userId}}/recommendations
+Authorization: Bearer {{otherToken}}

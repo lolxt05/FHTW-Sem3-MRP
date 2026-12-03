@@ -1,0 +1,27 @@
+### search by title
+GET {{baseUrl}}/media?title=incep
+Authorization: Bearer {{token}}
+
+### filter by genre and type
+GET {{baseUrl}}/media?genre=horror&mediaType=game
+Authorization: Bearer {{token}}
+
+### filter by release year
+GET {{baseUrl}}/media?releaseYear=2010
+Authorization: Bearer {{token}}
+
+### filter by age restriction, sorted by year
+GET {{baseUrl}}/media?ageRestriction=12&sortBy=year
+Authorization: Bearer {{token}}
+
+### filter by minimum rating, sorted by score
+GET {{baseUrl}}/media?rating=4&sortBy=score
+Authorization: Bearer {{token}}
+
+### invalid sortBy (400)
+GET {{baseUrl}}/media?sortBy=creator_id
+Authorization: Bearer {{token}}
+
+### unknown filter (400)
+GET {{baseUrl}}/media?foo=bar
+Authorization: Bearer {{token}}

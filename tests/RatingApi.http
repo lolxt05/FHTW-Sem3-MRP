@@ -1,0 +1,70 @@
+### rate media
+POST {{baseUrl}}/media/{{mediaId}}/rate
+Authorization: Bearer {{otherToken}}
+Content-Type: application/json
+
+{"stars": 5, "comment": "Mind blowing"}
+
+### rate media again (409)
+POST {{baseUrl}}/media/{{mediaId}}/rate
+Authorization: Bearer {{otherToken}}
+Content-Type: application/json
+
+{"stars": 3}
+
+### rate media invalid stars (400)
+POST {{baseUrl}}/media/{{mediaId}}/rate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"stars": 6}
+
+### get ratings of media (comment hidden until confirmed)
+GET {{baseUrl}}/media/{{mediaId}}/ratings
+Authorization: Bearer {{token}}
+
+### get rating
+GET {{baseUrl}}/ratings/{{ratingId}}
+Authorization: Bearer {{otherToken}}
+
+### confirm foreign rating (403)
+POST {{baseUrl}}/ratings/{{ratingId}}/confirm
+Authorization: Bearer {{token}}
+
+### confirm own rating
+POST {{baseUrl}}/ratings/{{ratingId}}/confirm
+Authorization: Bearer {{otherToken}}
+
+### like rating
+POST {{baseUrl}}/ratings/{{ratingId}}/like
+Authorization: Bearer {{token}}
+
+### like rating again (409)
+POST {{baseUrl}}/ratings/{{ratingId}}/like
+Authorization: Bearer {{token}}
+
+### like own rating (403)
+POST {{baseUrl}}/ratings/{{ratingId}}/like
+Authorization: Bearer {{otherToken}}
+
+### update foreign rating (403)
+PUT {{baseUrl}}/ratings/{{ratingId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"stars": 1}
+
+### update own rating
+PUT {{baseUrl}}/ratings/{{ratingId}}
+Authorization: Bearer {{otherToken}}
+Content-Type: application/json
+
+{"stars": 4, "comment": "Still great"}
+
+### delete own rating
+DELETE {{baseUrl}}/ratings/{{ratingId}}
+Authorization: Bearer {{otherToken}}
+
+### get deleted rating (404)
+GET {{baseUrl}}/ratings/{{ratingId}}
+Authorization: Bearer {{otherToken}}

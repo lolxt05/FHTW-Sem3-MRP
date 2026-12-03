@@ -1,0 +1,10 @@
+### leaderboard
+GET {{baseUrl}}/leaderboard
+Authorization: Bearer {{token}}
+
+### leaderboard without token (401)
+GET {{baseUrl}}/leaderboard
+
+### leaderboard wrong method (405)
+POST {{baseUrl}}/leaderboard
+Authorization: Bearer {{token}}

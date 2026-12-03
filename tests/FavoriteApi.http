@@ -1,0 +1,19 @@
+### mark favorite
+POST {{baseUrl}}/media/{{mediaId}}/favorite
+Authorization: Bearer {{token}}
+
+### mark favorite again (409)
+POST {{baseUrl}}/media/{{mediaId}}/favorite
+Authorization: Bearer {{token}}
+
+### mark unknown media (404)
+POST {{baseUrl}}/media/{{$random.uuid}}/favorite
+Authorization: Bearer {{token}}
+
+### unmark favorite
+DELETE {{baseUrl}}/media/{{mediaId}}/favorite
+Authorization: Bearer {{token}}
+
+### unmark favorite again (404)
+DELETE {{baseUrl}}/media/{{mediaId}}/favorite
+Authorization: Bearer {{token}}
